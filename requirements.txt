@@ -1,0 +1,6 @@
+
+streamlit
+fyers-apiv3
+numpy
+pandas
+plotly
