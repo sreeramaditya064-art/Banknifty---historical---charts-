@@ -152,22 +152,22 @@ if "fyers_oauth_state" not in st.session_state:
 
 with st.sidebar.expander("Connect / renew FYERS access", expanded=False):
     st.caption("FYERS access tokens expire daily at 6:30 AM. Generate a fresh token after expiry.")
+
     if st.button("Generate FYERS login link", use_container_width=True,
                  disabled=not (client_id.strip() and secret_key.strip())):
-        try:
-            from fyers_apiv3 import fyersModel
-            auth_session = fyersModel.SessionModel(
-                client_id=client_id.strip(),
-                secret_key=secret_key.strip(),
-                redirect_uri=redirect_uri,
-                response_type="code",
-                grant_type="authorization_code",
-                state=st.session_state["fyers_oauth_state"],
-            )
-            st.session_state["fyers_auth_url"] = auth_session.generate_authcode()
-            st.success("Login link created. Open it, sign in to FYERS, then return here.")
-        except Exception as e:
-            st.error(f"Could not create login link: {e}")
+        from urllib.parse import urlencode
+        params = {
+            "client_id": client_id.strip(),
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "state": st.session_state["fyers_oauth_state"],
+        }
+        auth_url = (
+            "https://api-t1.fyers.in/api/v3/generate-authcode?"
+            + urlencode(params)
+        )
+        st.session_state["fyers_auth_url"] = auth_url
+        st.success("FYERS login link generated.")
     if st.session_state.get("fyers_auth_url"):
         st.markdown(f"[Open FYERS login and approve this app]({st.session_state['fyers_auth_url']})")
         st.caption("After login, FYERS redirects to its redirect page. Copy the auth_code and state values from that page's address bar.")
